@@ -1,0 +1,27 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  tasks     Task[]
+  createdAt DateTime @default(now())      // Good practice to track user join date
+}
+
+model Task {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  status      String   @default("TODO")
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade) // If User is deleted, delete their tasks
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt       // <--- CRITICAL FOR EDITS
+}
